@@ -32,6 +32,15 @@ iframe{display:block;width:100%;height:100%;border:0;background:#f4f3ef}
 (function () {
   var src = (function(){return window.HANDAM_APP;})();
   if (!src) return;
+  /* v7.2: 이 기기에서 쓴 아이디를 기억해 두었다가 로그인 칸에 미리 채움 (PIN은 저장하지 않음) */
+  var KEY = 'handam_uid_admin', ok = function (v) { return typeof v === 'string' && /^[A-Za-z0-9._-]{1,30}$/.test(v); };
+  try { var u = localStorage.getItem(KEY); if (ok(u)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'u=' + encodeURIComponent(u); } catch (e) {}
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    if (!d || d.type !== 'handam-uid' || d.role !== 'admin' || !ok(d.uid)) return;
+    try { localStorage.setItem(KEY, d.uid); } catch (err) {}
+  });
   var f = document.createElement('iframe');
   f.src = src; f.title = document.title;
   f.allow = 'clipboard-write; fullscreen';
